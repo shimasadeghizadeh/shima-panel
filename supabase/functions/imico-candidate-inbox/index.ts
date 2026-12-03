@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.90.1";
+import { executiveBrief, professionalReport } from "./reports.ts";
 
 const origin = "https://shimasadeghizadeh.github.io";
 const reviewerEmail = "sadeghizadehshima327@gmail.com";
@@ -86,10 +87,11 @@ async function submit(req: Request) {
   const form = await body.formData();
   const id = form.get("submissionId");
   const candidateName = form.get("candidateName");
-  const report = form.get("report");
+  const profile = form.get("profile");
+  const legacyReport = form.get("report");
   if (typeof id !== "string" || !uuid.test(id) || typeof candidateName !== "string" ||
-      !candidateName.trim() || candidateName.trim().length > 120 || typeof report !== "string" ||
-      !report.trim() || new TextEncoder().encode(report).length > 120000) {
+      !candidateName.trim() || candidateName.trim().length > 120 || /[\u0000-\u001f]/.test(candidateName) ||
+      (profile !== null && (typeof profile !== "string" || new TextEncoder().encode(profile).length > 120000))) {
     return json({ error: "invalid" }, 400);
   }
 
@@ -116,6 +118,17 @@ async function submit(req: Request) {
       }
       attachments.push({ group, file, mime, extension });
     }
+  }
+
+  // Accept the prior form payload during the Pages rollout and for already-open tabs.
+  const parsedProfile: unknown = typeof profile === "string" ? JSON.parse(profile) : null;
+  if (typeof profile === "string" &&
+      (!parsedProfile || typeof parsedProfile !== "object" || Array.isArray(parsedProfile))) {
+    return json({ error: "invalid" }, 400);
+  }
+  const report = parsedProfile ? professionalReport(parsedProfile, candidateName.trim(), attachments) : legacyReport;
+  if (typeof report !== "string" || !report.trim() || new TextEncoder().encode(report).length > 120000) {
+    return json({ error: "invalid" }, 400);
   }
 
   const saved: StoredFile[] = [];
@@ -199,6 +212,7 @@ async function read(req: Request, url: URL, action: string) {
   const files: StoredFile[] = data.files;
   if (action === "detail") {
     return json({ id, candidate_name: data.candidate_name, report: data.report,
+      executive_brief: executiveBrief(data.candidate_name, data.report),
       created_at: data.created_at, files: files.map(({ group, name, size }) => ({ group, name, size })) });
   }
   const index = url.searchParams.get("index") ?? "";

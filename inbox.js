@@ -18,6 +18,8 @@ function showSignin() {
   element("list").replaceChildren();
   element("documents").replaceChildren();
   for (const id of ["candidate", "registeredAt", "report"]) element(id).textContent = "";
+  element("executiveBrief").value = "";
+  element("fullReport").open = false;
   element("saveReport").onclick = null;
   element("signin").hidden = false;
 }
@@ -141,6 +143,8 @@ async function openCase(id) {
     if (request !== detailRequest) return;
     element("candidate").textContent = item.candidate_name;
     element("registeredAt").textContent = formatDate(item.created_at);
+    element("executiveBrief").value = item.executive_brief ?? "";
+    element("fullReport").open = false;
     element("report").textContent = item.report;
     element("saveReport").onclick = () => saveFile(
       new Blob(["\ufeff" + item.report], { type: "text/plain;charset=utf-8" }), "professional-profile.txt");
@@ -172,6 +176,25 @@ async function openCase(id) {
     if (request === detailRequest) showError(error, "بارگیری گزارش ممکن نشد.");
   }
 }
+
+element("copyBrief").onclick = async () => {
+  const field = element("executiveBrief");
+  if (!field.value.trim()) return;
+  try {
+    await navigator.clipboard.writeText(field.value.trim());
+    if (accessToken) setStatus("خلاصهٔ مدیریتی کپی شد.");
+  } catch {
+    if (!accessToken) return;
+    field.focus();
+    field.select();
+    setStatus("متن انتخاب شد. برای کپی از گزینهٔ کپی دستگاه استفاده کنید.");
+  }
+};
+
+element("saveBrief").onclick = () => {
+  const text = element("executiveBrief").value.trim();
+  if (text) saveFile(new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" }), "executive-brief.txt");
+};
 
 element("refresh").onclick = () => loadList();
 element("nextPage").onclick = () => loadList(true);
