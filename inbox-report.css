@@ -1,0 +1,71 @@
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/vazirmatn-arabic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC;
+}
+
+@font-face {
+  font-family: Vazirmatn;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/vazirmatn-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+2000-200B,U+2010-206F;
+}
+
+.imico-report {
+  background: #fff;
+  color: #172f30;
+  border: 1px solid #d5e5e0;
+  border-radius: 12px;
+  margin: 12px 0;
+  padding: clamp(14px, 3vw, 26px);
+  font: 15px/1.75 Vazirmatn, Tahoma, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.imico-report-header {
+  border-block-end: 2px solid #176c65;
+  padding-block-end: 13px;
+}
+
+.imico-report-brand { color: #35615e; font-size: .86em; font-weight: 600; }
+.imico-report h2 { font-size: 1.24em; font-weight: 750; margin: 3px 0; }
+.imico-report-name { font-size: 1.55em; font-weight: 800; line-height: 1.4; }
+.imico-report-facts { margin-block-start: 10px; }
+.imico-report-detail { display: flex; flex-wrap: wrap; column-gap: 8px; padding: 1px 0; }
+.imico-report-detail strong { color: #204e49; font-weight: 720; }
+.imico-report-section { margin-block-start: 17px; }
+.imico-report-section h3 {
+  margin: 0 0 5px;
+  padding-block-end: 3px;
+  border-block-end: 1px solid #d5e5e0;
+  color: #164b4b;
+  font-size: 1.12em;
+  font-weight: 800;
+}
+.imico-report-row { margin: 0 0 7px; }
+.imico-report-row-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 9px; }
+.imico-report-row-head strong { font-weight: 750; }
+.imico-report-row-head span { color: #365b56; font-size: .9em; }
+.imico-report p { margin: 0; }
+
+@page { size: A4; margin: 15mm; }
+
+@media print {
+  html, body { background: white; }
+  body > main { max-width: none; padding: 0; margin: 0; }
+  main > :not(#case), #case > :not(#fullReport), #fullReport > :not(#report) {
+    display: none !important;
+  }
+  #case { padding: 0; margin: 0; border: 0; border-radius: 0; }
+  .imico-report { margin: 0; padding: 0; border: 0; border-radius: 0; font-size: 11pt; line-height: 1.55; }
+  .imico-report-header { break-inside: avoid; padding-block-end: 8pt; }
+  .imico-report-section { margin-block-start: 10pt; }
+  .imico-report-section h3, .imico-report-row-head { break-after: avoid; }
+  .imico-report-row { break-inside: avoid; margin-block-end: 4pt; }
+  .imico-report p { orphans: 2; widows: 2; }
+}

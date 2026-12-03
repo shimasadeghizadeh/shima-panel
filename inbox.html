@@ -34,12 +34,13 @@
     .brief-action{border-inline-start:4px solid #176c65}
     .brief-meta{font-size:14px;color:#365b56}
     @media(max-width:520px){.brief-grid{grid-template-columns:1fr}}
-    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f8f6;padding:14px;border-radius:12px;font:inherit}
     summary{cursor:pointer;margin-top:18px;color:#176c65}
     [hidden]{display:none!important}
   </style>
+  <link rel="stylesheet" href="inbox-report.css?v=1">
   <script defer src="inbox-api.js"></script>
-  <script defer src="inbox.js?v=4"></script>
+  <script defer src="inbox-report.js?v=1"></script>
+  <script defer src="inbox.js?v=5"></script>
 </head>
 <body>
 <main>
@@ -96,8 +97,8 @@
     </div>
     <details id="fullReport">
       <summary>گزارش کامل داوطلب</summary>
-      <pre id="report"></pre>
-      <button type="button" class="secondary" id="saveReport">دانلود گزارش کامل</button>
+      <article id="report" class="imico-report" aria-label="گزارش حرفه‌ای داوطلب"></article>
+      <button type="button" class="secondary" id="saveReport">چاپ / ذخیرهٔ PDF</button>
     </details>
     <h3>مدارک حرفه‌ای</h3>
     <div id="documents"></div>

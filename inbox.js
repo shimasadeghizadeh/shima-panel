@@ -162,9 +162,11 @@ async function openCase(id) {
     renderDashboard(item.executive_dashboard, item.files.length);
     element("editBrief").open = false;
     element("fullReport").open = false;
-    element("report").textContent = item.report;
-    element("saveReport").onclick = () => saveFile(
-      new Blob(["\ufeff" + item.report], { type: "text/plain;charset=utf-8" }), "professional-profile.txt");
+    renderCandidateReport(element("report"), item);
+    element("saveReport").onclick = async () => {
+      await document.fonts.ready;
+      if (token === accessToken && request === detailRequest) window.print();
+    };
     const list = element("documents");
     list.replaceChildren();
     if (!item.files.length) list.textContent = "پرونده پیوست ندارد.";
