@@ -26,12 +26,20 @@
     .tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
     .row{width:100%;margin:0 0 8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
     .row span{overflow-wrap:anywhere}
+    .brief-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+    .brief-card{background:#f3f8f6;border:1px solid #d5e5e0;border-radius:12px;padding:12px;min-width:0}
+    .brief-card h4{margin:0 0 4px;font-size:14px;color:#195953}
+    .brief-card p{margin:0;overflow-wrap:anywhere}
+    .brief-card p+p{margin-top:5px;font-size:14px}
+    .brief-action{border-inline-start:4px solid #176c65}
+    .brief-meta{font-size:14px;color:#365b56}
+    @media(max-width:520px){.brief-grid{grid-template-columns:1fr}}
     pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f8f6;padding:14px;border-radius:12px;font:inherit}
     summary{cursor:pointer;margin-top:18px;color:#176c65}
     [hidden]{display:none!important}
   </style>
   <script defer src="inbox-api.js"></script>
-  <script defer src="inbox.js?v=3"></script>
+  <script defer src="inbox.js?v=4"></script>
 </head>
 <body>
 <main>
@@ -67,10 +75,22 @@
   <section id="case" hidden>
     <h2 id="candidate"></h2>
     <p id="registeredAt"></p>
-    <h3><label for="executiveBrief">خلاصهٔ مدیریتی برای مدیرعامل</label></h3>
-    <p>پیش‌نویس را مرور کنید، در صورت نیاز ویرایش کنید و متن نهایی را کپی یا دانلود کنید.</p>
-    <textarea id="executiveBrief" maxlength="800" rows="6"></textarea>
-    <div class="tools">
+    <h3>خلاصهٔ مدیریتی برای مدیرعامل</h3>
+    <div id="briefDashboard" hidden>
+      <p class="brief-meta" id="briefMeta"></p>
+      <div class="brief-grid">
+        <div class="brief-card"><h4>نقش و شغل هدف</h4><p id="briefProfile"></p></div>
+        <div class="brief-card"><h4>پیشینهٔ حرفه‌ای و تحصیلی</h4><p id="briefBackground"></p></div>
+        <div class="brief-card"><h4>شاهد عملکرد</h4><p id="briefEvidence"></p><p id="briefStrength"></p></div>
+        <div class="brief-card brief-action"><h4>پیگیری مصاحبه</h4><p id="briefFollowUp"></p></div>
+      </div>
+    </div>
+    <details id="editBrief">
+      <summary>ویرایش متن ارسالی</summary>
+      <label for="executiveBrief">متن خلاصه</label>
+      <textarea id="executiveBrief" maxlength="800" rows="6"></textarea>
+    </details>
+    <div class="tools" style="margin-top:12px">
       <button type="button" id="copyBrief">کپی خلاصه</button>
       <button type="button" class="secondary" id="saveBrief">دانلود خلاصه</button>
     </div>

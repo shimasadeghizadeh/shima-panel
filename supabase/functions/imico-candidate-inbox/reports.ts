@@ -86,7 +86,9 @@ function briefText(value: string, limit: number) {
   return (boundary >= limit * 0.6 ? cut.slice(0, boundary) : cut) + "…";
 }
 
-export function executiveBrief(name: string, report: string) {
+const quantitativeEvidence = /[0-9۰-۹٠-٩]+(?:[.,٫٬][0-9۰-۹٠-٩]+)*\s*(?:[%٪]|درصد|درصدی|ساعت|دقیقه|روز|نفر|ریال|تومان|واحد|مورد|برابر)/u;
+
+export function executiveReview(name: string, report: string) {
   const lines = report.split(/\r?\n/).map(line => line.trim());
   const field = (label: string) => readField(lines, label);
   const firstExperience = lines.find(line => line.startsWith(experienceLabels[0] + ":") ||
@@ -107,15 +109,38 @@ export function executiveBrief(name: string, report: string) {
     education && briefText(education, 58),
   ].filter(Boolean).join(" | ");
   const strength = field("توانمندی‌های برجسته") || field("مهارت‌های تخصصی") || field("شایستگی‌های خوداظهاری");
-  const evidence = [field("شواهد عملکرد"), readField(firstExperience, experienceLabels[3]),
+  const examples = [field("شواهد عملکرد"),
     field("اولویت‌بندی و پیگیری"), field("حل مسئله و مواجهه با تغییر"), field("هماهنگی و مسئولیت حرفه‌ای")]
-    .find(text => text && text !== "پاسخی ثبت نشده است.");
-  return [
+    .filter(text => text && text !== "پاسخی ثبت نشده است.");
+  const pastResult = readField(firstExperience, experienceLabels[3]);
+  const quantified = [...examples, pastResult].find(text => quantitativeEvidence.test(text));
+  const evidence = quantified || examples[0] || "";
+  const proof = evidence ? briefText(evidence, 125) : "شاهد عملکرد ثبت نشده است.";
+  const followUp = quantified
+    ? "عدد اعلام‌شده، مبنای مقایسه و سهم مستقیم داوطلب را بررسی کنید."
+    : evidence ? "نتیجهٔ قابل‌اندازه‌گیری و سهم مستقیم داوطلب در این نمونه را بپرسید."
+    : "یک نمونهٔ واقعی از اقدام داوطلب و نتیجهٔ آن را بخواهید.";
+  const evidenceStatus = quantified ? "شاهد عددی خوداظهاری" :
+    evidence ? "شاهد توصیفی خوداظهاری" : "شاهد ثبت نشده";
+  const strengthText = strength ? briefText(strength, 78) : "";
+
+  const brief = [
     "خلاصهٔ مدیریتی | " + briefText(name, 70),
     profile && "• " + profile,
     background && "• پیشینه: " + background,
-    strength && "• توانمندی: " + briefText(strength, 75),
-    evidence ? "• شاهد عملکرد (خوداظهاری): " + briefText(evidence, 105) :
-      "• پیگیری مصاحبه: یک نمونهٔ واقعی همراه با نتیجه بخواهید.",
+    (strengthText || evidence) && "• " + [
+      strengthText && "توانمندی: " + strengthText,
+      evidence && "شاهد خوداظهاری: " + proof,
+    ].filter(Boolean).join(" | "),
+    "• پیگیری مصاحبه: " + followUp,
   ].filter(Boolean).join("\n");
+
+  return {
+    brief,
+    dashboard: {
+      profile: profile || "نقش یا شغل هدف ثبت نشده است.",
+      background: background || "سازمان یا سابقهٔ تحصیلی ثبت نشده است.",
+      evidence: proof, strength: strengthText, evidence_status: evidenceStatus, follow_up: followUp,
+    },
+  };
 }

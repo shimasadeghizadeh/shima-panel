@@ -19,6 +19,8 @@ function showSignin() {
   element("documents").replaceChildren();
   for (const id of ["candidate", "registeredAt", "report"]) element(id).textContent = "";
   element("executiveBrief").value = "";
+  renderDashboard(null);
+  element("editBrief").open = false;
   element("fullReport").open = false;
   element("saveReport").onclick = null;
   element("signin").hidden = false;
@@ -134,6 +136,19 @@ async function loadList(append = false) {
   }
 }
 
+function renderDashboard(dashboard, attachments = 0) {
+  const fields = {
+    briefProfile: dashboard?.profile, briefBackground: dashboard?.background,
+    briefEvidence: dashboard?.evidence, briefFollowUp: dashboard?.follow_up,
+    briefStrength: dashboard?.strength ? "توانمندی: " + dashboard.strength : "",
+    briefMeta: dashboard ? dashboard.evidence_status + " · " +
+      attachments.toLocaleString("fa-IR") + " فایل پیوست" : "",
+  };
+  for (const [id, value] of Object.entries(fields)) element(id).textContent = value ?? "";
+  element("briefDashboard").hidden = !dashboard;
+  element("briefStrength").hidden = !dashboard?.strength;
+}
+
 async function openCase(id) {
   const request = ++detailRequest;
   const token = accessToken;
@@ -144,6 +159,8 @@ async function openCase(id) {
     element("candidate").textContent = item.candidate_name;
     element("registeredAt").textContent = formatDate(item.created_at);
     element("executiveBrief").value = item.executive_brief ?? "";
+    renderDashboard(item.executive_dashboard, item.files.length);
+    element("editBrief").open = false;
     element("fullReport").open = false;
     element("report").textContent = item.report;
     element("saveReport").onclick = () => saveFile(
@@ -185,6 +202,7 @@ element("copyBrief").onclick = async () => {
     if (accessToken) setStatus("خلاصهٔ مدیریتی کپی شد.");
   } catch {
     if (!accessToken) return;
+    element("editBrief").open = true;
     field.focus();
     field.select();
     setStatus("متن انتخاب شد. برای کپی از گزینهٔ کپی دستگاه استفاده کنید.");

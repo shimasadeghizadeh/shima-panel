@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.90.1";
-import { executiveBrief, professionalReport } from "./reports.ts";
+import { executiveReview, professionalReport } from "./reports.ts";
 
 const origin = "https://shimasadeghizadeh.github.io";
 const reviewerEmail = "sadeghizadehshima327@gmail.com";
@@ -211,8 +211,9 @@ async function read(req: Request, url: URL, action: string) {
   if (!data) return json({ error: "missing" }, 404);
   const files: StoredFile[] = data.files;
   if (action === "detail") {
+    const executive = executiveReview(data.candidate_name, data.report);
     return json({ id, candidate_name: data.candidate_name, report: data.report,
-      executive_brief: executiveBrief(data.candidate_name, data.report),
+      executive_brief: executive.brief, executive_dashboard: executive.dashboard,
       created_at: data.created_at, files: files.map(({ group, name, size }) => ({ group, name, size })) });
   }
   const index = url.searchParams.get("index") ?? "";
